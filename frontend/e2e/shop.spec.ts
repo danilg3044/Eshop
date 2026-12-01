@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { AUTH_SERVER, newCustomer, registerCustomer } from './helpers';
+import { AUTH_SERVER, inStockCards, newCustomer, registerCustomer } from './helpers';
 
 test('visitors can browse and search the catalog', async ({ page }) => {
   await page.goto('/');
@@ -23,7 +23,7 @@ test('a new customer registers, buys two products and sees the order', async ({ 
   await registerCustomer(page, customer);
 
   // Add two different products to the cart from the catalog.
-  const cards = page.getByTestId('product-card');
+  const cards = inStockCards(page);
   await cards.nth(0).getByRole('button', { name: 'Add to cart' }).click();
   await cards.nth(1).getByRole('button', { name: 'Add to cart' }).click();
   await page.getByRole('link', { name: /Shopping cart, 2 items/ }).click();

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { ADMIN, newCustomer, registerCustomer, signIn } from './helpers';
+import { ADMIN, inStockCards, newCustomer, registerCustomer, signIn } from './helpers';
 
 test('admin sees a new order under Current orders and moves it to history', async ({ browser }) => {
   // A customer places an order (in its own browser context).
   const customer = newCustomer();
   const shopper = await browser.newPage();
   await registerCustomer(shopper, customer);
-  await shopper.getByTestId('product-card').first().getByRole('button', { name: 'Add to cart' }).click();
+  await inStockCards(shopper).first().getByRole('button', { name: 'Add to cart' }).click();
   await shopper.goto('/checkout');
   await shopper.getByLabel('Address').fill('2 Allenby St');
   await shopper.getByLabel('City').fill('Tel Aviv');

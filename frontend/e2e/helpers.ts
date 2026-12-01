@@ -36,3 +36,11 @@ export async function signIn(page: Page, email: string, password: string, url = 
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
+
+/**
+ * Catalog cards of products that can still be bought. Every run buys stock, so after enough runs the first
+ * products sell out; the tests pick from these instead of fixed positions.
+ */
+export function inStockCards(page: Page) {
+  return page.getByTestId('product-card').filter({ hasNot: page.getByText('Out of stock') });
+}
