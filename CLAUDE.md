@@ -26,6 +26,8 @@ Network gotchas:
 
 ## Commands
 
+First-time setup (see README): create the `eshop` and `eshop_identity` DBs with `sqlcmd -S localhost -E -C -i db\create-database.sql` / `db\create-identity-database.sql`, and copy each `application-local.yml.example` (backend and auth-server `src/main/resources/`) to `application-local.yml` (gitignored).
+
 ```bash
 source ./dev-env.sh
 cd backend && mvn test                         # unit + @WebMvcTest slice tests
@@ -119,7 +121,7 @@ Account rules:
 
 ### Backend layout (package by feature, `com.example.eshop`)
 
-The packages are `auth`, `user`, `product`, `order`, `admin`, `config` and `common`.
+The packages are `auth`, `user`, `product`, `order`, `admin`, `ai`, `config` and `common`.
 - Controllers return DTO records, never entities.
 - `open-in-view` is off. DTOs are mapped inside `@Transactional` service methods, because `OrderDto.from` touches lazy associations.
 - Domain rules live in the entities:
@@ -139,7 +141,7 @@ The packages are `auth`, `user`, `product`, `order`, `admin`, `config` and `comm
 ### The backend serving the Angular app (`/eshop/`)
 
 `config/FrontendConfig` serves `eshop.frontend-dir` (`FRONTEND_DIR`, default `../frontend/dist/frontend/browser`) at `/eshop/`:
-- It is only active if that folder holds an `index.html`.
+- It is only active if that folder holds an `index.html`. The folder is read on each request, so a rebuild shows up without restarting the backend.
 - A `PathResourceResolver` returns existing files, and `index.html` for any extension-less path (SPA routes). A missing `*.js`-style path is a real 404.
 - `/eshop/` itself is a view-controller forward to `index.html`, because the resource handler ignores an empty path. In MockMvc, assert it with `forwardedUrl`.
 - `/` and `/eshop` redirect to `/eshop/`. Security permits `/`, `/eshop` and `/eshop/**`.
